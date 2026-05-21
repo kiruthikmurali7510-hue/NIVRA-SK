@@ -6,15 +6,22 @@ const shirtColors = [
   { name: "Mint", value: "#7dd3bc" }
 ];
 
+const printAreas = {
+  front: { x: 214, y: 205, w: 350, h: 490 },
+  back: { x: 218, y: 185, w: 342, h: 520 }
+};
+
 const state = {
   shirtColor: shirtColors[0].value,
-  selectedId: null,
-  layers: []
+  activeSide: "front",
+  selectedId: { front: null, back: null },
+  layers: { front: [], back: [] }
 };
 
 const els = {
   stage: document.getElementById("shirtStage"),
   printArea: document.getElementById("printArea"),
+  sideTabs: document.querySelectorAll(".side-tab"),
   colorSwatches: document.getElementById("colorSwatches"),
   styleSelect: document.getElementById("styleSelect"),
   sizeSelect: document.getElementById("sizeSelect"),
@@ -50,8 +57,16 @@ function money(value) {
   return `$${value.toFixed(2)}`;
 }
 
+function activeLayers() {
+  return state.layers[state.activeSide];
+}
+
+function allLayers() {
+  return [...state.layers.front, ...state.layers.back];
+}
+
 function selectedLayer() {
-  return state.layers.find((layer) => layer.id === state.selectedId);
+  return activeLayers().find((layer) => layer.id === state.selectedId[state.activeSide]);
 }
 
 function initSwatches() {
@@ -84,8 +99,8 @@ function createTextLayer() {
     scale: 1,
     rotate: 0
   };
-  state.layers.push(layer);
-  state.selectedId = layer.id;
+  activeLayers().push(layer);
+  state.selectedId[state.activeSide] = layer.id;
   render();
 }
 
@@ -100,8 +115,8 @@ function createShapeLayer(kind) {
     scale: kind === "badge" ? 1.15 : .9,
     rotate: kind === "badge" ? 0 : -10
   };
-  state.layers.push(layer);
-  state.selectedId = layer.id;
+  activeLayers().push(layer);
+  state.selectedId[state.activeSide] = layer.id;
   render();
 }
 
@@ -115,8 +130,8 @@ function createImageLayer(src) {
     scale: 1,
     rotate: 0
   };
-  state.layers.push(layer);
-  state.selectedId = layer.id;
+  activeLayers().push(layer);
+  state.selectedId[state.activeSide] = layer.id;
   render();
 }
 
@@ -141,7 +156,7 @@ function renderLayer(layer) {
   const node = document.createElement("div");
   node.className = `design-layer ${layer.type}`;
   node.dataset.id = layer.id;
-  if (layer.id === state.selectedId) node.classList.add("selected");
+  if (layer.id === state.selectedId[state.activeSide]) node.classList.add("selected");
   applyLayerTransform(node, layer);
   if (layer.color) node.style.setProperty("--layer-color", layer.color);
   if (layer.font) node.style.fontFamily = layer.font;
@@ -149,7 +164,7 @@ function renderLayer(layer) {
   node.addEventListener("pointerdown", startDrag);
   node.addEventListener("click", (event) => {
     event.stopPropagation();
-    state.selectedId = layer.id;
+    state.selectedId[state.activeSide] = layer.id;
     render();
   });
   return node;
@@ -157,9 +172,11 @@ function renderLayer(layer) {
 
 function render() {
   document.documentElement.style.setProperty("--shirt-color", state.shirtColor);
+  els.stage.dataset.side = state.activeSide;
   initSwatches();
+  syncSideTabs();
   els.printArea.innerHTML = "";
-  state.layers.forEach((layer) => els.printArea.appendChild(renderLayer(layer)));
+  activeLayers().forEach((layer) => els.printArea.appendChild(renderLayer(layer)));
   syncControls();
   updateSummary();
 }
@@ -172,7 +189,13 @@ function applyLayerTransform(node, layer) {
 
 function syncSelectedNode() {
   els.printArea.querySelectorAll(".design-layer").forEach((node) => {
-    node.classList.toggle("selected", node.dataset.id === state.selectedId);
+    node.classList.toggle("selected", node.dataset.id === state.selectedId[state.activeSide]);
+  });
+}
+
+function syncSideTabs() {
+  els.sideTabs.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.side === state.activeSide));
   });
 }
 
@@ -196,13 +219,15 @@ function syncControls() {
 }
 
 function updateSummary() {
-  const uploads = state.layers.filter((layer) => layer.type === "image").length;
-  const layerFee = state.layers.length * 3;
+  const layers = allLayers();
+  const uploads = layers.filter((layer) => layer.type === "image").length;
+  const layerFee = layers.length * 3;
   const uploadFee = uploads * 4;
   const base = 18;
   const qty = Math.max(1, Number(els.qtyInput.value) || 1);
+  const currentCount = activeLayers().length;
   els.productSummary.textContent = `${els.styleSelect.value} · ${els.sizeSelect.value}`;
-  els.layerCount.textContent = `${state.layers.length} ${state.layers.length === 1 ? "layer" : "layers"}`;
+  els.layerCount.textContent = `${state.activeSide} side · ${currentCount} ${currentCount === 1 ? "layer" : "layers"}`;
   els.basePrice.textContent = money(base);
   els.layerPrice.textContent = money(layerFee);
   els.uploadPrice.textContent = money(uploadFee);
@@ -220,11 +245,11 @@ function startDrag(event) {
   event.preventDefault();
   event.stopPropagation();
 
-  const layer = state.layers.find((item) => item.id === event.currentTarget.dataset.id);
+  const layer = activeLayers().find((item) => item.id === event.currentTarget.dataset.id);
   if (!layer) return;
 
   const node = event.currentTarget;
-  state.selectedId = layer.id;
+  state.selectedId[state.activeSide] = layer.id;
   syncSelectedNode();
   syncControls();
 
@@ -237,7 +262,7 @@ function startDrag(event) {
   node.classList.add("dragging");
 
   function clamp(value) {
-    return Math.max(-15, Math.min(115, value));
+    return Math.max(0, Math.min(100, value));
   }
 
   function paint() {
@@ -279,14 +304,14 @@ function duplicateSelected() {
   const layer = selectedLayer();
   if (!layer) return;
   const copy = { ...layer, id: id(), x: Math.min(96, layer.x + 7), y: Math.min(96, layer.y + 7) };
-  state.layers.push(copy);
-  state.selectedId = copy.id;
+  activeLayers().push(copy);
+  state.selectedId[state.activeSide] = copy.id;
   render();
 }
 
 function deleteSelected() {
-  state.layers = state.layers.filter((layer) => layer.id !== state.selectedId);
-  state.selectedId = state.layers[0]?.id || null;
+  state.layers[state.activeSide] = activeLayers().filter((layer) => layer.id !== state.selectedId[state.activeSide]);
+  state.selectedId[state.activeSide] = activeLayers()[0]?.id || null;
   render();
 }
 
@@ -294,6 +319,7 @@ function saveDesign() {
   localStorage.setItem("opentshirts-customizer", JSON.stringify({
     shirtColor: state.shirtColor,
     layers: state.layers,
+    activeSide: state.activeSide,
     style: els.styleSelect.value,
     size: els.sizeSelect.value,
     qty: els.qtyInput.value
@@ -309,8 +335,19 @@ function loadDesign() {
   if (!saved) return;
   const data = JSON.parse(saved);
   state.shirtColor = data.shirtColor || state.shirtColor;
-  state.layers = data.layers || [];
-  state.selectedId = state.layers[0]?.id || null;
+  if (Array.isArray(data.layers)) {
+    state.layers = { front: data.layers, back: [] };
+  } else {
+    state.layers = {
+      front: data.layers?.front || [],
+      back: data.layers?.back || []
+    };
+  }
+  state.activeSide = data.activeSide === "back" ? "back" : "front";
+  state.selectedId = {
+    front: state.layers.front[0]?.id || null,
+    back: state.layers.back[0]?.id || null
+  };
   els.styleSelect.value = data.style || els.styleSelect.value;
   els.sizeSelect.value = data.size || els.sizeSelect.value;
   els.qtyInput.value = data.qty || 1;
@@ -354,6 +391,23 @@ function drawShape(ctx, layer, cx, cy, size) {
   ctx.fill();
 }
 
+function drawBackDetails(ctx) {
+  ctx.save();
+  ctx.globalAlpha = .22;
+  ctx.strokeStyle = "#6f7883";
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.arc(389, 88, 78, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+  ctx.globalAlpha = .18;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(190, 170);
+  ctx.bezierCurveTo(290, 194, 488, 194, 588, 170);
+  ctx.stroke();
+  ctx.restore();
+}
+
 async function exportPng() {
   const ctx = els.canvas.getContext("2d");
   const fill = await loadImage("../image/data/products/default_fill.png");
@@ -367,8 +421,12 @@ async function exportPng() {
   ctx.fillRect(0, 0, els.canvas.width, els.canvas.height);
   ctx.restore();
 
-  const area = { x: 241, y: 220, w: 296, h: 450 };
-  for (const layer of state.layers) {
+  if (state.activeSide === "back") {
+    drawBackDetails(ctx);
+  }
+
+  const area = printAreas[state.activeSide];
+  for (const layer of activeLayers()) {
     const cx = area.x + (layer.x / 100) * area.w;
     const cy = area.y + (layer.y / 100) * area.h;
     ctx.save();
@@ -396,19 +454,36 @@ async function exportPng() {
 
   ctx.globalAlpha = .55;
   ctx.globalCompositeOperation = "multiply";
-  ctx.drawImage(shade, 0, 0);
+  if (state.activeSide === "back") {
+    ctx.save();
+    ctx.translate(els.canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(shade, 0, 0);
+    ctx.restore();
+  } else {
+    ctx.drawImage(shade, 0, 0);
+  }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
 
   const link = document.createElement("a");
-  link.download = "opentshirts-design.png";
+  link.download = `opentshirts-${state.activeSide}-design.png`;
   link.href = els.canvas.toDataURL("image/png");
   link.click();
+}
+
+function changeSide(side) {
+  if (!state.layers[side]) return;
+  state.activeSide = side;
+  render();
 }
 
 els.addTextBtn.addEventListener("click", createTextLayer);
 els.addBadgeBtn.addEventListener("click", () => createShapeLayer("badge"));
 els.addBoltBtn.addEventListener("click", () => createShapeLayer("bolt"));
+els.sideTabs.forEach((button) => {
+  button.addEventListener("click", () => changeSide(button.dataset.side));
+});
 els.uploadInput.addEventListener("change", (event) => {
   const file = event.target.files[0];
   if (!file) return;
@@ -431,7 +506,7 @@ els.styleSelect.addEventListener("change", updateSummary);
 els.sizeSelect.addEventListener("change", updateSummary);
 els.qtyInput.addEventListener("input", updateSummary);
 els.printArea.addEventListener("click", () => {
-  state.selectedId = null;
+  state.selectedId[state.activeSide] = null;
   render();
 });
 

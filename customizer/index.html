@@ -93,6 +93,16 @@
             <strong id="productSummary">Classic Tee · M</strong>
             <span id="layerCount">0 layers</span>
           </div>
+          <nav class="side-switcher" aria-label="T-shirt side">
+            <button class="side-tab" type="button" data-side="front" aria-pressed="true">
+              <span class="side-icon" aria-hidden="true">F</span>
+              Front
+            </button>
+            <button class="side-tab" type="button" data-side="back" aria-pressed="false">
+              <span class="side-icon" aria-hidden="true">B</span>
+              Back
+            </button>
+          </nav>
           <div class="actions">
             <button id="saveBtn" type="button">Save</button>
             <button id="loadBtn" type="button">Load</button>
@@ -101,8 +111,12 @@
         </div>
 
         <div class="preview-wrap">
-          <div class="shirt-stage" id="shirtStage">
+          <div class="shirt-stage" id="shirtStage" data-side="front">
             <div class="shirt-fill" id="shirtFill"></div>
+            <div class="shirt-back-detail" aria-hidden="true">
+              <span class="back-collar"></span>
+              <span class="back-yoke"></span>
+            </div>
             <div class="print-area" id="printArea" aria-label="Printable area"></div>
             <img class="shirt-shade" src="../image/data/products/default_shade.png" alt="">
           </div>
@@ -127,7 +141,7 @@
         <div class="note-list">
           <span>Canvas-safe export</span>
           <span>Local browser save</span>
-          <span>Front-print layout</span>
+          <span>Front and back layout</span>
         </div>
       </aside>
     </main>
