@@ -330,47 +330,121 @@ p {
 .shirt-back-detail::before {
   content: "";
   position: absolute;
-  left: 34.5%;
-  top: 7.2%;
-  width: 31%;
-  height: 11%;
-  border-radius: 50%;
+  left: 31%;
+  top: 5.8%;
+  width: 38%;
+  height: 12.5%;
+  border-radius: 45% 45% 54% 54% / 18% 18% 82% 82%;
   background: var(--shirt-color, #f8fafc);
   box-shadow:
-    inset 0 -11px 16px rgba(130, 137, 145, .13),
-    inset 0 7px 10px rgba(255, 255, 255, .52),
-    0 -2px 4px rgba(255, 255, 255, .42);
+    inset 0 -13px 18px rgba(111, 121, 131, .14),
+    inset 0 9px 12px rgba(255, 255, 255, .55),
+    0 -2px 6px rgba(255, 255, 255, .5);
 }
 
 .shirt-back-detail::after {
   content: "";
   position: absolute;
-  left: 35.5%;
-  top: 9.7%;
-  width: 29%;
-  height: 8%;
-  border-bottom: 3px solid rgba(112, 121, 130, .22);
-  border-radius: 0 0 50% 50% / 0 0 90% 90%;
+  left: 32%;
+  top: 7%;
+  width: 36%;
+  height: 7.2%;
+  border-top: 5px solid rgba(120, 129, 138, .2);
+  border-bottom: 2px solid rgba(255, 255, 255, .45);
+  border-radius: 48% 48% 35% 35% / 48% 48% 28% 28%;
 }
 
 .back-collar {
   position: absolute;
-  left: 36%;
-  top: 6.6%;
-  width: 28%;
-  height: 8.2%;
-  border-radius: 0 0 50% 50% / 0 0 92% 92%;
-  border-bottom: 6px solid rgba(115, 123, 130, .2);
-  box-shadow: inset 0 -5px 9px rgba(255, 255, 255, .36);
+  left: 33.5%;
+  top: 6.3%;
+  width: 33%;
+  height: 6.8%;
+  border-radius: 48% 48% 26% 26% / 62% 62% 24% 24%;
+  border-top: 7px solid rgba(101, 111, 120, .2);
+  box-shadow:
+    inset 0 5px 8px rgba(255, 255, 255, .5),
+    0 3px 6px rgba(108, 117, 126, .08);
 }
 
 .back-yoke {
   position: absolute;
-  left: 24%;
-  top: 17%;
-  width: 52%;
+  left: 18%;
+  top: 16.7%;
+  width: 64%;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(101, 111, 120, .2), transparent);
+  filter: blur(.2px);
+}
+
+.back-shoulder {
+  position: absolute;
+  top: 15.5%;
+  width: 25%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(121, 130, 139, .28), transparent);
+  background: linear-gradient(90deg, transparent, rgba(86, 96, 105, .22), transparent);
+  transform-origin: center;
+}
+
+.back-shoulder.left {
+  left: 16%;
+  transform: rotate(-14deg);
+}
+
+.back-shoulder.right {
+  right: 16%;
+  transform: rotate(14deg);
+}
+
+.back-sleeve {
+  position: absolute;
+  top: 29.5%;
+  width: 16%;
+  height: 6%;
+  border-bottom: 3px solid rgba(92, 101, 110, .12);
+  border-radius: 0 0 55% 55%;
+  filter: blur(.1px);
+}
+
+.back-sleeve.left {
+  left: 3.5%;
+  transform: rotate(12deg);
+}
+
+.back-sleeve.right {
+  right: 3.5%;
+  transform: rotate(-12deg);
+}
+
+.back-side-shadow {
+  position: absolute;
+  top: 35%;
+  width: 11%;
+  height: 46%;
+  opacity: .22;
+  filter: blur(6px);
+}
+
+.back-side-shadow.left {
+  left: 18%;
+  background: linear-gradient(90deg, rgba(77, 86, 96, .32), transparent);
+}
+
+.back-side-shadow.right {
+  right: 18%;
+  background: linear-gradient(270deg, rgba(77, 86, 96, .3), transparent);
+}
+
+.back-hem {
+  position: absolute;
+  left: 28%;
+  bottom: 14.2%;
+  width: 44%;
+  height: 2.2%;
+  border-bottom: 4px solid rgba(91, 100, 110, .14);
+  border-radius: 0 0 48% 48%;
+  box-shadow: 0 5px 8px rgba(89, 98, 108, .08);
 }
 
 .print-area {

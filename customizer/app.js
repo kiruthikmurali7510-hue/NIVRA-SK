@@ -393,31 +393,54 @@ function drawShape(ctx, layer, cx, cy, size) {
 
 function drawBackDetails(ctx) {
   ctx.save();
+
+  const sideLeft = ctx.createLinearGradient(150, 0, 245, 0);
+  sideLeft.addColorStop(0, "rgba(72,82,92,.18)");
+  sideLeft.addColorStop(1, "rgba(72,82,92,0)");
+  ctx.fillStyle = sideLeft;
+  ctx.fillRect(150, 340, 95, 440);
+
+  const sideRight = ctx.createLinearGradient(628, 0, 535, 0);
+  sideRight.addColorStop(0, "rgba(72,82,92,.16)");
+  sideRight.addColorStop(1, "rgba(72,82,92,0)");
+  ctx.fillStyle = sideRight;
+  ctx.fillRect(535, 340, 95, 440);
+
   ctx.fillStyle = state.shirtColor;
   ctx.beginPath();
-  ctx.ellipse(389, 126, 121, 55, 0, 0, Math.PI * 2);
+  ctx.ellipse(389, 111, 148, 60, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.globalAlpha = .2;
+  ctx.strokeStyle = "#737d87";
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.ellipse(389, 79, 128, 28, 0, 0.08 * Math.PI, 0.92 * Math.PI);
+  ctx.stroke();
+
+  ctx.globalAlpha = .16;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(142, 160);
+  ctx.bezierCurveTo(245, 196, 533, 196, 636, 160);
+  ctx.stroke();
+
   ctx.globalAlpha = .14;
-  ctx.strokeStyle = "#7f8892";
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.ellipse(389, 127, 108, 42, 0, 0.08 * Math.PI, 0.92 * Math.PI);
-  ctx.stroke();
-
-  ctx.globalAlpha = .22;
-  ctx.strokeStyle = "#6f7883";
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.ellipse(389, 104, 108, 38, 0, 0.08 * Math.PI, 0.92 * Math.PI);
-  ctx.stroke();
-
-  ctx.globalAlpha = .18;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(190, 170);
-  ctx.bezierCurveTo(290, 194, 488, 194, 588, 170);
+  ctx.moveTo(145, 315);
+  ctx.quadraticCurveTo(92, 350, 42, 315);
+  ctx.moveTo(633, 315);
+  ctx.quadraticCurveTo(686, 350, 736, 315);
   ctx.stroke();
+
+  ctx.globalAlpha = .12;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(218, 854);
+  ctx.bezierCurveTo(300, 872, 478, 872, 560, 854);
+  ctx.stroke();
+
   ctx.restore();
 }
 
