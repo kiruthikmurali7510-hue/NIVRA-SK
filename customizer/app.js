@@ -393,12 +393,25 @@ function drawShape(ctx, layer, cx, cy, size) {
 
 function drawBackDetails(ctx) {
   ctx.save();
-  ctx.globalAlpha = .22;
-  ctx.strokeStyle = "#6f7883";
+  ctx.fillStyle = state.shirtColor;
+  ctx.beginPath();
+  ctx.ellipse(389, 126, 121, 55, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = .14;
+  ctx.strokeStyle = "#7f8892";
   ctx.lineWidth = 9;
   ctx.beginPath();
-  ctx.arc(389, 88, 78, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.ellipse(389, 127, 108, 42, 0, 0.08 * Math.PI, 0.92 * Math.PI);
   ctx.stroke();
+
+  ctx.globalAlpha = .22;
+  ctx.strokeStyle = "#6f7883";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.ellipse(389, 104, 108, 38, 0, 0.08 * Math.PI, 0.92 * Math.PI);
+  ctx.stroke();
+
   ctx.globalAlpha = .18;
   ctx.lineWidth = 2;
   ctx.beginPath();
