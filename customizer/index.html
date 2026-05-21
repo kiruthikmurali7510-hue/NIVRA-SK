@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OpenTshirts Customizer</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="toolbar" aria-label="Design tools">
+        <div class="brand-row">
+          <img src="../image/data/logo_studio.png" alt="OpenTshirts">
+          <div>
+            <h1>T-shirt Customizer</h1>
+            <p>Design, price, save, and export a print-ready mockup.</p>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <h2>Product</h2>
+          <label class="field">
+            <span>Style</span>
+            <select id="styleSelect">
+              <option value="Classic Tee">Classic Tee</option>
+              <option value="Premium Tee">Premium Tee</option>
+              <option value="Relaxed Fit">Relaxed Fit</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Size</span>
+            <select id="sizeSelect">
+              <option>S</option>
+              <option selected>M</option>
+              <option>L</option>
+              <option>XL</option>
+              <option>2XL</option>
+            </select>
+          </label>
+          <div class="swatches" id="colorSwatches" aria-label="Shirt colors"></div>
+        </div>
+
+        <div class="tool-section">
+          <h2>Add Design</h2>
+          <div class="button-grid">
+            <button id="addTextBtn" type="button">Add Text</button>
+            <button id="addBadgeBtn" type="button">Add Badge</button>
+            <button id="addBoltBtn" type="button">Add Bolt</button>
+            <label class="upload-btn">
+              Upload
+              <input id="uploadInput" type="file" accept="image/*">
+            </label>
+          </div>
+        </div>
+
+        <div class="tool-section" id="selectionTools">
+          <h2>Selected Layer</h2>
+          <label class="field">
+            <span>Text</span>
+            <input id="textInput" type="text" maxlength="32" value="OPEN TSHIRTS">
+          </label>
+          <label class="field">
+            <span>Font</span>
+            <select id="fontSelect">
+              <option value="Inter, Arial, sans-serif">Clean Sans</option>
+              <option value="Georgia, serif">Editorial Serif</option>
+              <option value="'Arial Black', Impact, sans-serif">Heavy</option>
+              <option value="'Trebuchet MS', Arial, sans-serif">Sport</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Color</span>
+            <input id="layerColor" type="color" value="#111827">
+          </label>
+          <label class="field range-field">
+            <span>Scale</span>
+            <input id="scaleRange" type="range" min="40" max="220" value="100">
+          </label>
+          <label class="field range-field">
+            <span>Rotate</span>
+            <input id="rotateRange" type="range" min="-45" max="45" value="0">
+          </label>
+          <div class="button-grid">
+            <button id="duplicateBtn" type="button">Duplicate</button>
+            <button id="deleteBtn" type="button">Delete</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="studio" aria-label="T-shirt preview">
+        <div class="topbar">
+          <div>
+            <strong id="productSummary">Classic Tee · M</strong>
+            <span id="layerCount">0 layers</span>
+          </div>
+          <div class="actions">
+            <button id="saveBtn" type="button">Save</button>
+            <button id="loadBtn" type="button">Load</button>
+            <button id="exportBtn" type="button">Export PNG</button>
+          </div>
+        </div>
+
+        <div class="preview-wrap">
+          <div class="shirt-stage" id="shirtStage">
+            <div class="shirt-fill" id="shirtFill"></div>
+            <div class="print-area" id="printArea" aria-label="Printable area"></div>
+            <img class="shirt-shade" src="../image/data/products/default_shade.png" alt="">
+          </div>
+        </div>
+      </section>
+
+      <aside class="order-panel" aria-label="Order summary">
+        <h2>Order</h2>
+        <div class="price-card">
+          <span>Total</span>
+          <strong id="priceTotal">$24.00</strong>
+        </div>
+        <dl>
+          <div><dt>Base shirt</dt><dd id="basePrice">$18.00</dd></div>
+          <div><dt>Print layers</dt><dd id="layerPrice">$0.00</dd></div>
+          <div><dt>Upload fee</dt><dd id="uploadPrice">$0.00</dd></div>
+        </dl>
+        <label class="field">
+          <span>Quantity</span>
+          <input id="qtyInput" type="number" min="1" max="250" value="1">
+        </label>
+        <div class="note-list">
+          <span>Canvas-safe export</span>
+          <span>Local browser save</span>
+          <span>Front-print layout</span>
+        </div>
+      </aside>
+    </main>
+
+    <canvas id="exportCanvas" width="778" height="1000" hidden></canvas>
+    <script src="app.js"></script>
+  </body>
+</html>
